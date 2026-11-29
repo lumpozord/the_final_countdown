@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Final Countdown of Skytoll</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 1rem;
+      place-items: center;
+      background: #000;
+      color: #f5f0f1;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+    }
+
+    main {
+      display: grid;
+      gap: clamp(0.65rem, 2vw, 1.5rem);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.125rem, 4vw, 2.5rem);
+      font-weight: 650;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    #countdown {
+      color: #ff344a;
+      font-family: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: clamp(1.5rem, 13vw, 8rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.055em;
+      line-height: 1;
+      text-shadow: 0 0 0.28em #ff18374d, 0 0 0.8em #ff183733;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>The Final Countdown of Skytoll</h1>
+    <div id="countdown" role="timer" aria-label="Time remaining in hours, minutes, and seconds">--:--:--</div>
+  </main>
+  <script>
+    const deadline = Date.parse('2026-11-30T09:15:00+01:00'); // Europe/Bratislava
+    const countdown = document.getElementById('countdown');
+
+    function updateCountdown() {
+      const remaining = Math.max(0, deadline - Date.now());
+      const totalSeconds = Math.ceil(remaining / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      const seconds = totalSeconds % 60;
+
+      countdown.textContent = [hours, minutes, seconds]
+        .map(value => String(value).padStart(2, '0'))
+        .join(':');
+
+      if (remaining > 0) {
+        setTimeout(updateCountdown, remaining % 1000 || 1000);
+      }
+    }
+
+    updateCountdown();
+  </script>
+</body>
+</html>
