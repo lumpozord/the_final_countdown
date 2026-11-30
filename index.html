@@ -65,9 +65,19 @@
       text-shadow: 0 0 0.28em #ff18374d, 0 0 0.8em #ff183733;
       white-space: nowrap;
     }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
   </style>
 </head>
 <body>
+  <canvas id="confetti" aria-hidden="true" hidden></canvas>
   <main>
     <h1>The Final Countdown of Skytoll</h1>
     <div id="countdown" role="timer" aria-label="Time remaining in hours, minutes, and seconds">--:--:--</div>
@@ -78,6 +88,82 @@
   <script>
     const deadline = Date.parse('2026-11-30T09:15:00+01:00'); // Europe/Bratislava
     const countdown = document.getElementById('countdown');
+
+
+    const confetti = document.getElementById('confetti');
+    let celebrated = false;
+
+    function celebrate() {
+      if (celebrated) return;
+      celebrated = true;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const context = confetti.getContext('2d');
+      if (!context) return;
+
+      const colors = ['#ff344a', '#ffd166', '#06d6a0', '#118ab2', '#c77dff', '#ffffff'];
+      let width;
+      let height;
+
+      function resizeConfetti() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        confetti.width = Math.round(width * scale);
+        confetti.height = Math.round(height * scale);
+        context.setTransform(scale, 0, 0, scale, 0, 0);
+      }
+
+      resizeConfetti();
+      confetti.hidden = false;
+      window.addEventListener('resize', resizeConfetti);
+
+      const particles = Array.from({ length: 180 }, () => ({
+        x: Math.random() * width,
+        y: -Math.random() * height,
+        speed: 180 + Math.random() * 220,
+        drift: (Math.random() - 0.5) * 100,
+        size: 5 + Math.random() * 7,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 8,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      const startedAt = performance.now();
+      let previousTime = startedAt;
+
+      function drawConfetti(now) {
+        const elapsed = now - startedAt;
+        const delta = Math.min((now - previousTime) / 1000, 0.05);
+        previousTime = now;
+        context.clearRect(0, 0, width, height);
+
+        if (elapsed >= 12000) {
+          confetti.hidden = true;
+          window.removeEventListener('resize', resizeConfetti);
+          return;
+        }
+
+        for (const particle of particles) {
+          particle.x += particle.drift * delta;
+          particle.y += particle.speed * delta;
+          particle.angle += particle.spin * delta;
+          if (particle.y > height && elapsed < 8000) {
+            particle.y = -particle.size;
+            particle.x = Math.random() * width;
+          }
+          context.save();
+          context.translate(particle.x, particle.y);
+          context.rotate(particle.angle);
+          context.fillStyle = particle.color;
+          context.fillRect(-particle.size / 2, -particle.size / 4, particle.size, particle.size / 2);
+          context.restore();
+        }
+
+        requestAnimationFrame(drawConfetti);
+      }
+
+      requestAnimationFrame(drawConfetti);
+    }
 
     function updateCountdown() {
       const remaining = Math.max(0, deadline - Date.now());
@@ -92,6 +178,8 @@
 
       if (remaining > 0) {
         setTimeout(updateCountdown, remaining % 1000 || 1000);
+      } else {
+        celebrate();
       }
     }
 
